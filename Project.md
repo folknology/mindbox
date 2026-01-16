@@ -145,7 +145,7 @@ cargo clippy             # Run linter
 - All 14 unit tests passing
 - CLI fully functional
 - MCP server fully tested and operational
-- GitHub repository: https://github.com/alanw-exi/mindbox
+- GitHub repository: https://github.com/folknology/mindbox
 
 ## Testing
 

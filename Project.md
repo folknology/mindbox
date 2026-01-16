@@ -1,83 +1,152 @@
-# Mindbox
+# Mindbox - Task, Todo & Idea Tracker
 
-A command-line tool for tracking todos, tasks, and ideas with full project management.
+## Overview
 
-## Features
+Mindbox is a command-line task management tool written in Rust that tracks todos, tasks, and ideas. It features SQLite storage and now includes an MCP (Model Context Protocol) server for LLM integration.
 
-- Track three types of items: todos, tasks, and ideas
-- Organize items into projects
-- Priority levels: low, medium, high, critical
-- Due dates with overdue tracking
-- Status management: pending, in-progress, completed, archived
-- Tags for categorization
-- Statistics and reporting
+## Project Structure
 
-## Installation
-
-```bash
-cargo build --release
-# Binary will be at target/release/mindbox
+```
+mindbox/
+  src/
+    main.rs              # CLI binary entry point
+    lib.rs               # Library crate (shared by CLI and MCP)
+    cli/
+      mod.rs             # CLI module exports
+      commands.rs        # Clap CLI command definitions
+      display.rs         # Table output formatting
+    db/
+      mod.rs             # Database module exports
+      schema.rs          # SQLite schema initialization
+      repository.rs      # Repository pattern for data access
+    models/
+      mod.rs             # Model exports
+      item.rs            # Item model (todos, tasks, ideas)
+      project.rs         # Project model
+    mcp/
+      mod.rs             # MCP module exports
+      server.rs          # MCP server with 15 tools
+    bin/
+      mindbox-mcp.rs     # MCP server binary entry point
 ```
 
-## Usage
+## Key Components
 
-### Items
+### Models
+- **Item**: Represents a todo, task, or idea with properties:
+  - kind (Todo/Task/Idea)
+  - title, description
+  - status (Pending/InProgress/Completed/Archived)
+  - priority (Low/Medium/High/Critical)
+  - due_date, tags, project_id
+  - timestamps (created_at, updated_at, completed_at)
 
+- **Project**: Groups related items together
+  - name, description
+  - archived flag
+  - timestamps
+
+### Database
+- SQLite database stored at `~/.mindbox/mindbox.db`
+- Repository pattern for CRUD operations
+- ItemFilters for querying with optional filters
+
+### CLI Commands
 ```bash
-# Add items
-mindbox add todo "Write documentation" -p high -D 2025-01-20
-mindbox add task "Review pull request" -d "Check the API changes"
-mindbox add idea "Add export feature"
+mindbox add <kind> <title>     # Add item (todo/task/idea)
+mindbox list                   # List items with filters
+mindbox show <id>              # Show item details
+mindbox complete <ids>         # Mark items completed
+mindbox status <id> <status>   # Change item status
+mindbox update <id>            # Update item properties
+mindbox delete <ids>           # Delete items
 
-# List items
-mindbox list                    # All items
-mindbox list -k todo            # Only todos
-mindbox list -s pending         # By status
-mindbox list -p high            # By priority
+mindbox project add <name>     # Add project
+mindbox project list           # List projects
+mindbox project show <id>      # Show project with items
+mindbox project update <id>    # Update project
+mindbox project archive <id>   # Archive project
+mindbox project delete <id>    # Delete project
 
-# Manage items
-mindbox show 1                  # Show item details
-mindbox complete 1 2 3          # Mark as completed
-mindbox status 1 in-progress    # Change status
-mindbox update 1 -t "New title" # Update item
-mindbox delete 1                # Delete item
+mindbox stats                  # Show statistics
 ```
 
-### Projects
+### MCP Server
+The MCP server (`mindbox-mcp`) exposes these tools for LLM integration:
 
-```bash
-# Create project
-mindbox project add "Website Redesign" -d "Q1 2025 project"
+| Tool | Description |
+|------|-------------|
+| `add_item` | Create a new todo, task, or idea |
+| `list_items` | List items with optional filters |
+| `get_item` | Get item details by ID |
+| `complete_item` | Mark items as completed |
+| `update_item` | Update item properties |
+| `delete_item` | Delete an item |
+| `set_item_status` | Change item status |
+| `add_project` | Create a new project |
+| `list_projects` | List all projects |
+| `get_project` | Get project with its items |
+| `update_project` | Update project properties |
+| `archive_project` | Archive a project |
+| `delete_project` | Delete a project |
+| `get_stats` | Get item statistics |
 
-# List projects
-mindbox project list
+## Configuration
 
-# Show project with its items
-mindbox project show 1
+### MCP Server Setup (Claude Code)
 
-# Update/archive/delete
-mindbox project update 1 -n "New name"
-mindbox project archive 1
-mindbox project delete 1
+Add to `~/.claude.json`:
+```json
+{
+  "mcpServers": {
+    "mindbox": {
+      "command": "/Users/awood/mindbox/target/release/mindbox-mcp"
+    }
+  }
+}
 ```
-
-### Statistics
-
-```bash
-mindbox stats
-```
-
-## Data Storage
-
-Data is stored in SQLite at:
-- macOS: `~/Library/Application Support/mindbox/mindbox.db`
-- Linux: `~/.local/share/mindbox/mindbox.db`
 
 ## Development
 
+### Build
 ```bash
-cargo build         # Build
-cargo test          # Run tests
-cargo clippy        # Lint
-cargo fmt           # Format
+cargo build              # Debug build
+cargo build --release    # Release build
 ```
+
+### Test
+```bash
+cargo test               # Run all tests
+cargo test --lib         # Run unit tests only
+```
+
+### Lint
+```bash
+cargo fmt                # Format code
+cargo clippy             # Run linter
+```
+
+## Dependencies
+
+- **rusqlite**: SQLite database with bundled SQLite
+- **clap**: CLI argument parsing with derive macros
+- **chrono**: Date/time handling
+- **serde/serde_json**: Serialization
+- **tabled**: Table output formatting
+- **dirs**: Home directory resolution
+- **rmcp**: MCP server implementation
+- **tokio**: Async runtime for MCP
+- **schemars**: JSON schema generation for MCP tools
+
+## Current State
+
+- All 14 unit tests passing
+- CLI fully functional
+- MCP server implemented and ready for testing
+- GitHub repository: https://github.com/alanw-exi/mindbox
+
+## Next Steps
+
+1. Restart Claude Code to load MCP server
+2. Test MCP tools through Claude conversation
+3. Add more comprehensive MCP tests if needed

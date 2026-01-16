@@ -25,9 +25,11 @@ mindbox/
       project.rs         # Project model
     mcp/
       mod.rs             # MCP module exports
-      server.rs          # MCP server with 15 tools
+      server.rs          # MCP server with 14 tools
     bin/
       mindbox-mcp.rs     # MCP server binary entry point
+  tests/
+    results/             # Integration test results
 ```
 
 ## Key Components
@@ -142,11 +144,21 @@ cargo clippy             # Run linter
 
 - All 14 unit tests passing
 - CLI fully functional
-- MCP server implemented and ready for testing
+- MCP server fully tested and operational
 - GitHub repository: https://github.com/alanw-exi/mindbox
+
+## Testing
+
+Unit tests are in `src/` alongside the code they test. Integration test results are stored in `tests/results/`.
+
+### Test Results
+
+| Date | Test | Result | Report |
+|------|------|--------|--------|
+| 2026-01-16 | MCP Integration | PASS (14/14) | [mcp-integration-2026-01-16.md](tests/results/mcp-integration-2026-01-16.md) |
 
 ## Next Steps
 
-1. Restart Claude Code to load MCP server
-2. Test MCP tools through Claude conversation
-3. Add more comprehensive MCP tests if needed
+1. Consider adding tag-based filtering to list_items
+2. Add search functionality across items
+3. Consider recurring tasks feature

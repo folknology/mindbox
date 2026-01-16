@@ -5,6 +5,18 @@ edition = "2024"
 description = "A command-line tool for tracking todos, tasks, and ideas with full project management"
 authors = ["awood"]
 
+[lib]
+name = "mindbox"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mindbox"
+path = "src/main.rs"
+
+[[bin]]
+name = "mindbox-mcp"
+path = "src/bin/mindbox-mcp.rs"
+
 [dependencies]
 # Database
 rusqlite = { version = "0.32", features = ["bundled"] }
@@ -32,6 +44,11 @@ tabled = "0.17"
 
 # Home directory
 dirs = "6.0"
+
+# MCP Server
+rmcp = { version = "0.13", features = ["server", "transport-io"] }
+tokio = { version = "1", features = ["full"] }
+schemars = "1.0"
 
 [dev-dependencies]
 tempfile = "3.14"

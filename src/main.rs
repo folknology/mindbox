@@ -1,13 +1,10 @@
-mod cli;
-mod db;
-mod models;
-
 use anyhow::{Context, Result};
 use clap::Parser;
 
-use cli::{Cli, Commands, Display, ProjectCommands};
-use db::{ItemFilters, Repository};
-use models::{Item, Project};
+use mindbox::cli::{Cli, Commands, Display, ProjectCommands};
+use mindbox::db::ItemFilters;
+use mindbox::models::ItemStatus;
+use mindbox::{Item, Project, Repository};
 
 fn main() -> Result<()> {
     env_logger::init();
@@ -89,7 +86,7 @@ fn main() -> Result<()> {
                 .get_item(id)?
                 .context(format!("Item #{} not found", id))?;
             item.status = status.into();
-            if item.status == models::ItemStatus::Completed {
+            if item.status == ItemStatus::Completed {
                 item.completed_at = Some(chrono::Utc::now());
             }
             repo.update_item(&item)?;
